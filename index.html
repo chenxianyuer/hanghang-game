@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>杭航生活模拟器 | 北航杭州校区 · 真实校园</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d4e0ec 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Noto Sans SC', system-ui, -apple-system, 'Roboto', sans-serif;
+            padding: 16px;
+        }
+
+        .game-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 245, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 52px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 245, 0.7) inset;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0a2a50, #0f3a6b);
+            padding: 22px 20px 18px 20px;
+            text-align: center;
+            color: white;
+            border-bottom: 3px solid #ffcd7e;
+        }
+
+        .header h1 {
+            font-size: clamp(1.6rem, 7vw, 2.2rem);
+            font-weight: 800;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sub {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 6px;
+            background: rgba(255,255,220,0.2);
+            display: inline-block;
+            padding: 4px 18px;
+            border-radius: 40px;
+        }
+
+        .stats-panel {
+            background: #fffcf0;
+            margin: 16px 16px 12px 16px;
+            border-radius: 36px;
+            padding: 16px 18px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05), inset 0 1px 0 #fff;
+        }
+
+        .days-remaining {
+            background: #1e3a5f;
+            color: #ffefb9;
+            border-radius: 60px;
+            padding: 8px 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 18px;
+            box-shadow: inset 0 -2px 0 #0a1e32, 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .days-remaining span {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffdd88;
+            margin: 0 4px;
+        }
+
+        .attr-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px 16px;
+        }
+
+        .attr-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .attr-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #1f3a5f;
+            font-size: 0.8rem;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.2s ease;
+        }
+
+        .energy-fill { background: linear-gradient(90deg, #43aa8b, #2d6a4f); }
+        .gpa-fill { background: linear-gradient(90deg, #f4a261, #e76f51); }
+        .social-fill { background: linear-gradient(90deg, #4895ef, #3a6ea5); }
+        .happy-fill { background: linear-gradient(90deg, #f9c74f, #f9844a); }
+        .eng-fill { background: linear-gradient(90deg, #9c88ff, #5f3dc3); }
+        .space-fill { background: linear-gradient(90deg, #00b4d8, #0077b6); }
+        .lang-fill { background: linear-gradient(90deg, #ff9f4a, #ff6b6b); }
+        .wealth-fill { background: linear-gradient(90deg, #ffd966, #d4a017); }
+
+        .attr-value {
+            font-size: 0.7rem;
+            font-weight: bold;
+            background: #eef2fa;
+            padding: 2px 8px;
+            border-radius: 30px;
+        }
+
+        .log-section {
+            background: #fef7e8;
+            margin: 8px 16px 12px 16px;
+            border-radius: 32px;
+            padding: 12px 16px;
+            border: 1px solid #fff2df;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .log-title {
+            font-weight: 800;
+            color: #2c3e66;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border-left: 5px solid #f4a261;
+            padding-left: 12px;
+        }
+
+        .log-area {
+            height: 240px;
+            overflow-y: auto;
+            font-size: 0.82rem;
+            background: #fffef7;
+            border-radius: 28px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scroll-behavior: smooth;
+            box-shadow: inset 0 0 0 1px #fff3e0, inset 0 0 0 2px #f6e9d6;
+        }
+
+        .log-entry {
+            background: #fffff2;
+            border-radius: 20px;
+            padding: 10px 14px;
+            border-left: 4px solid #f4a261;
+            color: #1f2e4a;
+            line-height: 1.45;
+            font-size: 0.85rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            white-space: pre-line;
+        }
+
+        .log-entry.special {
+            border-left-color: #43aa8b;
+            background: #effaf3;
+        }
+
+        .actions {
+            padding: 6px 16px 20px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            background: white;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #1e3a5f;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 1 0 auto;
+            min-width: 100px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #ffe1b3;
+            touch-action: manipulation;
+        }
+
+        @media (hover: hover) {
+            .action-btn:hover {
+                background: #fff3e0;
+                transform: translateY(-2px);
+                border-color: #f4a261;
+            }
+        }
+
+        .action-btn:active {
+            transform: scale(0.96);
+        }
+
+        .reset-btn {
+            background: #2c3e66;
+            color: #f9eec1;
+            border-color: #ffcd7e;
+        }
+        .reset-btn:hover {
+            background: #1f2f4f;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            transform: none;
+        }
+
+        .ending-message {
+            margin: 0px 16px 20px 16px;
+            background: #ffe8cf;
+            border-radius: 32px;
+            padding: 16px 20px;
+            font-weight: 600;
+            text-align: center;
+            color: #ad6200;
+            font-size: 0.9rem;
+            border: 1px solid #ffcf9a;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6b7c93;
+            padding: 12px 0 20px;
+        }
+
+        @media (max-width: 700px) {
+            .attr-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .action-btn {
+                padding: 8px 10px;
+                font-size: 0.7rem;
+                min-width: 85px;
+            }
+            .log-area {
+                height: 200px;
+            }
+            .stats-panel {
+                margin: 12px 12px 8px 12px;
+            }
+            .log-section {
+                margin: 6px 12px 12px 12px;
+            }
+        }
+        @media (max-width: 550px) {
+            .attr-label {
+                font-size: 0.65rem;
+            }
+            .action-btn {
+                flex-basis: calc(50% - 10px);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <h1>✈️ 杭航生活模拟器</h1>
+        <div class="sub">北京航空航天大学 · 杭州国际 | 真实校园</div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="days-remaining">
+            📅 学期剩余 <span id="daysLeft">30</span> 天
+        </div>
+        <div class="attr-grid">
+            <div class="attr-item"><div class="attr-label"><span>⚡ 精力值</span><span class="attr-value" id="energyVal">80</span></div><div class="progress-bar-bg"><div class="progress-fill energy-fill" id="energyFill"></div></div></div>
+            <div class="attr-item"><div class="attr-label"><span>💰 财富值</span><span class="attr-value" id="wealthVal">500</span></div><div class="progress-bar-bg"><div class="progress-fill wealth-fill" id="wealthFill" style="width: 50%"></div></div></div>
+            <div class="attr-item"><div class="attr-label"><span>📚 学业绩点</span><span class="attr-value" id="gpaVal">2.50</span></div><div class="progress-bar-bg"><div class="progress-fill gpa-fill" id="gpaFill" style="width: 62.5%"></div></div></div>
+            <div class="attr-item"><div class="attr-label"><span>👥 社交人脉</span><span class="attr-value" id="socialVal">0</span></div><div class="progress-bar-bg"><div class="progress-fill social-fill" id="socialFill"></div></div></div>
+            <div class="attr-item"><div class="attr-label"><span>😊 快乐指数</span><span class="attr-value" id="happyVal">0</span></div><div class="progress-bar-bg"><div class="progress-fill happy-fill" id="happyFill"></div></div></div>
+            <div class="attr-item"><div class="attr-label"><span>🔧 工程实践</span><span class="attr-value" id="engVal">0</span></div><div class="progress-bar-bg"><div class="progress-fill eng-fill" id="engFill"></div></div></div>
+            <div class="attr-item"><div class="attr-label"><span>🚀 航天情怀</span><span class="attr-value" id="spaceVal">0</span></div><div class="progress-bar-bg"><div class="progress-fill space-fill" id="spaceFill"></div></div></div>
+            <div class="attr-item"><div class="attr-label"><span>🌍 语言学习</span><span class="attr-value" id="langVal">0</span></div><div class="progress-bar-bg"><div class="progress-fill lang-fill" id="langFill"></div></div></div>
+        </div>
+    </div>
+
+    <div class="log-section">
+        <div class="log-title"><span>📖 杭航点滴 · 记忆长河</span></div>
+        <div class="log-area" id="logArea">
+            <div class="log-entry special">✨ 欢迎来到北航杭州校区！从基础开始，创造你的传奇。</div>
+            <div class="log-entry">📌 学期仅剩30天，每天行动后必遇随机事件。初始绩点2.5，其他属性从0起步。</div>
+            <div class="log-entry">🎯 请专注于自己独特的成长路线~</div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="action-btn" data-action="study">📖 卷王学习</button>
+        <button class="action-btn" data-action="club">🎭 社团狂欢</button>
+        <button class="action-btn" data-action="sports">🏃 运动健身</button>
+        <button class="action-btn" data-action="rest">😴 休养生息</button>
+        <button class="action-btn" data-action="lecture">🚀 航空讲座</button>
+        <button class="action-btn" data-action="lab">🔬 实验室科研</button>
+        <button class="action-btn" data-action="volunteer">🤝 志愿公益</button>
+        <button class="action-btn" data-action="hackathon">💡 创客马拉松</button>
+        <button class="action-btn" data-action="language">🇫🇷 语言角</button>
+        <button class="action-btn" data-action="parttime">💼 兼职打工</button>
+        <button class="action-btn" data-action="invest">📈 理财投资</button>
+    </div>
+    <div class="actions">
+        <button class="action-btn reset-btn" id="resetGameBtn">🔄 重启杭航之旅</button>
+    </div>
+
+    <div id="endingContainer" class="ending-message" style="display: none;"></div>
+    <footer>🏺 良渚古城 · 文明溯源 | 每个选择都有代价，不留遗憾即胜利</footer>
+</div>
+
+<script>
+    // ======================= 属性定义 =======================
+    let gameActive = true;
+    let daysLeft = 30;
+    let energy = 80;           // 精力值
+    let wealth = 500;          // 财富值（无上限，下限0）
+    let gpa = 2.5;             // 初始绩点2.5
+    let social = 0;
+    let happiness = 0;
+    let engineering = 0;
+    let spacePassion = 0;
+    let language = 0;
+    
+    // 最大值限制（除财富外）
+    const MAX_ENERGY = 100, MIN_ENERGY = 0;
+    const MAX_GPA = 4.0, MIN_GPA = 0;
+    const MAX_SOCIAL = 100, MIN_SOCIAL = 0;
+    const MAX_HAPPY = 100, MIN_HAPPY = 0;
+    const MAX_ENG = 100, MIN_ENG = 0;
+    const MAX_SPACE = 100, MIN_SPACE = 0;
+    const MAX_LANG = 100, MIN_LANG = 0;
+    const WEALTH_DISPLAY_MAX = 1000;
+    
+    // DOM 元素
+    const daysSpan = document.getElementById('daysLeft');
+    const energyVal = document.getElementById('energyVal'), energyFill = document.getElementById('energyFill');
+    const wealthVal = document.getElementById('wealthVal'), wealthFill = document.getElementById('wealthFill');
+    const gpaVal = document.getElementById('gpaVal'), gpaFill = document.getElementById('gpaFill');
+    const socialVal = document.getElementById('socialVal'), socialFill = document.getElementById('socialFill');
+    const happyVal = document.getElementById('happyVal'), happyFill = document.getElementById('happyFill');
+    const engVal = document.getElementById('engVal'), engFill = document.getElementById('engFill');
+    const spaceVal = document.getElementById('spaceVal'), spaceFill = document.getElementById('spaceFill');
+    const langVal = document.getElementById('langVal'), langFill = document.getElementById('langFill');
+    const logArea = document.getElementById('logArea');
+    const endingDiv = document.getElementById('endingContainer');
+    const actionBtns = document.querySelectorAll('[data-action]');
+    const resetBtn = document.getElementById('resetGameBtn');
+    
+    function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+    
+    function updateUI() {
+        daysSpan.innerText = daysLeft;
+        energyVal.innerText = Math.floor(energy); energyFill.style.width = (energy/MAX_ENERGY*100)+'%';
+        wealthVal.innerText = Math.floor(wealth);
+        let wealthPercent = Math.min(100, (wealth / WEALTH_DISPLAY_MAX) * 100);
+        wealthFill.style.width = wealthPercent + '%';
+        gpaVal.innerText = gpa.toFixed(2); gpaFill.style.width = (gpa/MAX_GPA*100)+'%';
+        socialVal.innerText = Math.floor(social); socialFill.style.width = (social/MAX_SOCIAL*100)+'%';
+        happyVal.innerText = Math.floor(happiness); happyFill.style.width = (happiness/MAX_HAPPY*100)+'%';
+        engVal.innerText = Math.floor(engineering); engFill.style.width = (engineering/MAX_ENG*100)+'%';
+        spaceVal.innerText = Math.floor(spacePassion); spaceFill.style.width = (spacePassion/MAX_SPACE*100)+'%';
+        langVal.innerText = Math.floor(language); langFill.style.width = (language/MAX_LANG*100)+'%';
+    }
+    
+    function addLog(msg, isSpecial = false) {
+        const entry = document.createElement('div');
+        entry.className = 'log-entry' + (isSpecial ? ' special' : '');
+        entry.innerText = msg;
+        logArea.appendChild(entry);
+        entry.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        while(logArea.children.length > 80) logArea.removeChild(logArea.firstChild);
+    }
+    
+    function randomFloat(min,max) { return parseFloat((min+Math.random()*(max-min)).toFixed(2)); }
+    function randomInt(min,max) { return Math.floor(min+Math.random()*(max-min+1)); }
+    
+    // ------------------ 事件池（超过45个，包含大量财富相关事件） ------------------
+    const eventPool = [
+        { name: "🍜 食堂新品「航味小笼包」", desc: "排长队终于尝到绝赞小笼包，汤汁浓郁幸福感爆棚。\n和同学边吃边聊，一扫学习疲惫。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(3,7),0,MAX_HAPPY); s.energy = clamp(s.energy+randomInt(2,5),0,MAX_ENERGY); s.social = clamp(s.social+randomInt(1,4),0,MAX_SOCIAL); s.wealth -= randomInt(15,30); if(s.wealth<0) s.wealth=0; return `快乐+${randomInt(3,7)}，精力小升，社交微增，花费了一些伙食费。`; } },
+        { name: "📡 中法航空学院联合 workshop", desc: "与法国留学生组队交流航空材料前沿，全英文畅谈。\n收获宝贵国际视野与专业认同感，法语突飞猛进。", effect: (s) => { s.social = clamp(s.social+randomInt(3,8),0,MAX_SOCIAL); s.spacePassion = clamp(s.spacePassion+randomInt(4,10),0,MAX_SPACE); s.gpa = clamp(s.gpa+randomFloat(0.03,0.08),0,MAX_GPA); s.language = clamp(s.language+randomInt(6,12),0,MAX_LANG); return `社交↑，航天情怀↑，GPA↑，语言能力大涨！`; } },
+        { name: "💤 深夜航概论文爆肝", desc: "为了写「飞行器气动布局」论文熬夜到三点。\n虽然很累但总算完成初稿，老师给了好评。", effect: (s) => { s.energy = clamp(s.energy-15,0,MAX_ENERGY); s.gpa = clamp(s.gpa+randomFloat(0.06,0.12),0,MAX_GPA); s.engineering = clamp(s.engineering+randomInt(2,6),0,MAX_ENG); return `精力严重下降，绩点和工程实践微增。`; } },
+        { name: "🎤 校园十佳歌手决赛当观众", desc: "现场气氛炸裂，挥舞荧光棒为同学加油。\n结识了很多同样热爱音乐的朋友，快乐加倍。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(5,10),0,MAX_HAPPY); s.social = clamp(s.social+randomInt(3,8),0,MAX_SOCIAL); return `快乐和社交小涨。`; } },
+        { name: "📖 图书馆偶遇专业课大神", desc: "大神耐心给你讲解空气动力学疑难，茅塞顿开。\n还邀请你加入他的科研兴趣小组。", effect: (s) => { s.gpa = clamp(s.gpa+randomFloat(0.08,0.15),0,MAX_GPA); s.engineering = clamp(s.engineering+randomInt(3,8),0,MAX_ENG); s.social = clamp(s.social+randomInt(2,5),0,MAX_SOCIAL); return `绩点上升，工程能力提升。`; } },
+        { name: "🏆 无人机竞速赛夺冠", desc: "代表杭航社团参加高校无人机竞速，斩获一等奖。\n全场欢呼，荣誉感和自信拉满。", effect: (s) => { s.spacePassion = clamp(s.spacePassion+randomInt(6,13),0,MAX_SPACE); s.engineering = clamp(s.engineering+randomInt(5,10),0,MAX_ENG); s.social = clamp(s.social+randomInt(4,8),0,MAX_SOCIAL); s.wealth += randomInt(200,500); return `航天情怀和工程能力提升！获得奖金！`; } },
+        { name: "😷 季节性流感侵袭", desc: "连着两天头疼发热，去校医院看病拿药。\n室友贴心地帮忙带饭，心里暖暖但身体虚弱。", effect: (s) => { s.energy = clamp(s.energy-randomInt(10,18),0,MAX_ENERGY); s.happiness = clamp(s.happiness-randomInt(5,10),0,MAX_HAPPY); s.wealth -= randomInt(50,120); if(s.wealth<0) s.wealth=0; return `精力与快乐下降，花费了医药费。`; } },
+        { name: "🏅 参加航空航天科创展", desc: "展示了自制的小型火箭模型，获得企业专家指导。\n你的创新设计引起广泛关注。", effect: (s) => { s.engineering = clamp(s.engineering+randomInt(4,9),0,MAX_ENG); s.spacePassion = clamp(s.spacePassion+randomInt(3,8),0,MAX_SPACE); s.gpa = clamp(s.gpa+randomFloat(0.03,0.07),0,MAX_GPA); s.wealth += randomInt(100,300); return `工程实践和航天热情小升，获得项目资助。`; } },
+        { name: "🎬 露天电影夜《流浪地球2》", desc: "和朋友们坐在操场草坪上看科幻大片，仰望星空。\n激发出对航天推进技术的浓厚兴趣。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(4,8),0,MAX_HAPPY); s.spacePassion = clamp(s.spacePassion+randomInt(3,7),0,MAX_SPACE); s.social = clamp(s.social+randomInt(2,5),0,MAX_SOCIAL); return `快乐和航天情怀提升。`; } },
+        { name: "🔭 天文社观星活动", desc: "在莫干山用望远镜观测土星环，听社长讲星座故事。\n宇宙的浩瀚让你更加坚定了航空航天的理想。", effect: (s) => { s.spacePassion = clamp(s.spacePassion+randomInt(5,11),0,MAX_SPACE); s.happiness = clamp(s.happiness+randomInt(3,7),0,MAX_HAPPY); return `航天热情上涨，心情愉悦。`; } },
+        { name: "⚙️ 工程实训中心设备故障", desc: "3D打印机突然坏掉，你主动研究维修成功。\n老师表扬你动手能力强，获得额外加分。", effect: (s) => { s.engineering = clamp(s.engineering+randomInt(5,11),0,MAX_ENG); s.gpa = clamp(s.gpa+randomFloat(0.02,0.06),0,MAX_GPA); return `工程能力显著提升！`; } },
+        { name: "💡 创新创业沙龙思维碰撞", desc: "和校友讨论无人机物流项目，得到宝贵建议。\n你打算组队参加互联网+大赛。", effect: (s) => { s.engineering = clamp(s.engineering+randomInt(3,8),0,MAX_ENG); s.social = clamp(s.social+randomInt(3,7),0,MAX_SOCIAL); s.spacePassion = clamp(s.spacePassion+randomInt(1,5),0,MAX_SPACE); return `创新意识增强，社交圈拓展。`; } },
+        { name: "🧘 操场晨跑邂逅心动crush", desc: "清晨在操场跑步遇见同院同学，一起拉伸聊天。\n一整天心情都像浸在蜜糖里。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(6,13),0,MAX_HAPPY); s.energy = clamp(s.energy+randomInt(2,6),0,MAX_ENERGY); s.social = clamp(s.social+randomInt(4,9),0,MAX_SOCIAL); return `快乐值飙升，社交缘分+1！`; } },
+        { name: "🎓 杰出校友归国讲座", desc: "商飞总师分享大飞机研制历程，激励人心。\n你热血沸腾，坚定了投身航空事业的决心。", effect: (s) => { s.spacePassion = clamp(s.spacePassion+randomInt(7,14),0,MAX_SPACE); s.gpa = clamp(s.gpa+randomFloat(0.04,0.09),0,MAX_GPA); return `航天情怀大涨，学业动力增强。`; } },
+        { name: "📱 校园集市交易二手教材", desc: "低价淘到学长笔记和考研资料，内容详实。\n省下不少钱，还获得了复习窍门。", effect: (s) => { s.gpa = clamp(s.gpa+randomFloat(0.04,0.09),0,MAX_GPA); s.happiness = clamp(s.happiness+randomInt(2,5),0,MAX_HAPPY); s.wealth -= randomInt(20,50); if(s.wealth<0) s.wealth=0; return `绩点上升，花费了一点金钱。`; } },
+        { name: "🏸 参加羽毛球新生杯", desc: "混双搭档默契配合，闯入八强。\n肌肉酸疼但成就感满满，结识了球友。", effect: (s) => { s.social = clamp(s.social+randomInt(4,9),0,MAX_SOCIAL); s.energy = clamp(s.energy-randomInt(4,8),0,MAX_ENERGY); s.happiness = clamp(s.happiness+randomInt(4,9),0,MAX_HAPPY); return `社交加强，精力微降，快乐升高。`; } },
+        { name: "🌧️ 突然暴雨被困教学楼", desc: "和几位同学一起在空教室玩桌游，笑声不断。\n等待雨停的过程中加深了友谊。", effect: (s) => { s.social = clamp(s.social+randomInt(5,10),0,MAX_SOCIAL); s.happiness = clamp(s.happiness+randomInt(3,7),0,MAX_HAPPY); return `社交大幅上升，快乐增加。`; } },
+        { name: "📝 期中考试超常发挥", desc: "考前突击复习见成效，高数取得年级前10%。\n自信心暴增，学习更有动力。", effect: (s) => { s.gpa = clamp(s.gpa+randomFloat(0.10,0.20),0,MAX_GPA); s.happiness = clamp(s.happiness+randomInt(5,10),0,MAX_HAPPY); s.wealth += randomInt(100,300); return `绩点飞跃，快乐爆棚，获得奖学金！`; } },
+        { name: "🎮 宿舍集体开黑适度放松", desc: "和室友打了两局游戏，适当放松调节。\n团队配合增进了宿舍感情，但有点熬夜。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(4,9),0,MAX_HAPPY); s.social = clamp(s.social+randomInt(3,7),0,MAX_SOCIAL); s.energy = clamp(s.energy-randomInt(3,6),0,MAX_ENERGY); return `快乐社交增加，精力略降。`; } },
+        { name: "🍂 校园摄影大赛", desc: "你拍下一张充满故事感的照片获院级二等奖。\n作品被官微转发，获得点赞无数。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(4,9),0,MAX_HAPPY); s.social = clamp(s.social+randomInt(2,6),0,MAX_SOCIAL); s.wealth += randomInt(50,150); return `快乐和知名度提升，获得奖金。`; } },
+        { name: "🚴 环青山湖骑行挑战", desc: "和骑行社周末完成50公里环湖，风景如画。\n大汗淋漓但心情开阔，锻炼意志力。", effect: (s) => { s.energy = clamp(s.energy+randomInt(4,9),0,MAX_ENERGY); s.happiness = clamp(s.happiness+randomInt(5,10),0,MAX_HAPPY); s.social = clamp(s.social+randomInt(3,7),0,MAX_SOCIAL); return `精力回升，快乐社交双增。`; } },
+        { name: "🧪 实验室仪器损坏风波", desc: "不小心碰倒烧杯，勇敢向导师承认错误。\n导师原谅并教了你规范操作，吃一堑长一智。", effect: (s) => { s.engineering = clamp(s.engineering+randomInt(1,4),0,MAX_ENG); s.happiness = clamp(s.happiness-randomInt(2,4),0,MAX_HAPPY); s.wealth -= randomInt(30,80); if(s.wealth<0) s.wealth=0; return `工程能力微增，快乐小降，赔偿部分损失。`; } },
+        { name: "📜 参观北航杭州校史馆", desc: "了解北航建校历程与杰出贡献，心潮澎湃。\n“空天报国”精神深入骨髓。", effect: (s) => { s.spacePassion = clamp(s.spacePassion+randomInt(4,10),0,MAX_SPACE); s.gpa = clamp(s.gpa+randomFloat(0.01,0.05),0,MAX_GPA); return `航天情怀大涨！`; } },
+        { name: "🎲 校园桌游夜玩到凌晨", desc: "和阿瓦隆队友勾心斗角，欢乐不断。\n第二天上课有些困倦，但回忆满满。", effect: (s) => { s.social = clamp(s.social+randomInt(4,9),0,MAX_SOCIAL); s.happiness = clamp(s.happiness+randomInt(4,10),0,MAX_HAPPY); s.energy = clamp(s.energy-randomInt(5,10),0,MAX_ENERGY); return `社交快乐↑，精力消耗。`; } },
+        { name: "☕ 咖啡厅偶遇导师畅聊", desc: "与班主任聊未来规划，得到宝贵科研建议。\n还蹭到一杯拿铁，受益匪浅。", effect: (s) => { s.gpa = clamp(s.gpa+randomFloat(0.03,0.08),0,MAX_GPA); s.engineering = clamp(s.engineering+randomInt(2,6),0,MAX_ENG); return `学业与工程指导获得提升。`; } },
+        { name: "🎖️ 获得航模队入队资格", desc: "凭借出色的飞行器设计入选校航模队。\n将代表学校参加全国锦标赛，激动难眠。", effect: (s) => { s.engineering = clamp(s.engineering+randomInt(7,12),0,MAX_ENG); s.spacePassion = clamp(s.spacePassion+randomInt(5,10),0,MAX_SPACE); s.social = clamp(s.social+randomInt(4,8),0,MAX_SOCIAL); return `工程、航天情怀、社交三方面提升！`; } },
+        { name: "🎭 戏剧社即兴演出爆笑全场", desc: "你上台即兴表演获得最佳幽默奖，全场掌声雷动。\n突然发现自己有喜剧天赋，结识一群戏精朋友。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(7,12),0,MAX_HAPPY); s.social = clamp(s.social+randomInt(5,10),0,MAX_SOCIAL); return `快乐与社交狂飙。`; } },
+        { name: "🧘 心理健康周正念冥想", desc: "学习缓解焦虑的方法，内心变得平静。\n对待考试和社团压力更加从容。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(4,9),0,MAX_HAPPY); s.energy = clamp(s.energy+randomInt(3,7),0,MAX_ENERGY); return `快乐与精力双恢复。`; } },
+        { name: "📦 收到父母寄来的家乡特产", desc: "和室友分享老妈做的腊肉和糕点，温暖满满。\n想家的情绪被治愈，干劲十足。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(5,10),0,MAX_HAPPY); s.social = clamp(s.social+randomInt(2,5),0,MAX_SOCIAL); return `快乐大幅提升。`; } },
+        { name: "🇫🇷 法语角邂逅法国交换生", desc: "在法语角与来自里昂的交换生畅谈，练习口语。\n他教你地道的法语表达，还约你一起看法国电影。", effect: (s) => { s.language = clamp(s.language+randomInt(8,16),0,MAX_LANG); s.social = clamp(s.social+randomInt(5,10),0,MAX_SOCIAL); s.happiness = clamp(s.happiness+randomInt(4,9),0,MAX_HAPPY); return `语言能力大幅提升，社交和快乐也增加了！`; } },
+        { name: "📺 英语沉浸式听力挑战", desc: "连续一周每天听TED演讲并模仿发音，口语流利度大增。\n四六级模拟考分数明显提高。", effect: (s) => { s.language = clamp(s.language+randomInt(6,14),0,MAX_LANG); s.gpa = clamp(s.gpa+randomFloat(0.03,0.08),0,MAX_GPA); return `语言能力和GPA双双上升。`; } },
+        { name: "🌍 国际文化节志愿者", desc: "担任国际文化节志愿者，负责法国展台。\n你用法语介绍可丽饼和红酒文化，获得主办方赞赏。", effect: (s) => { s.language = clamp(s.language+randomInt(5,12),0,MAX_LANG); s.social = clamp(s.social+randomInt(6,12),0,MAX_SOCIAL); s.happiness = clamp(s.happiness+randomInt(5,10),0,MAX_HAPPY); return `语言、社交、快乐全面提升！`; } },
+        { name: "💸 意外获得奖学金", desc: "由于上学期综测排名靠前，学院发放了一笔奖学金。\n你决定存起来作为未来创业基金。", effect: (s) => { s.wealth += randomInt(300,800); s.happiness = clamp(s.happiness+randomInt(8,15),0,MAX_HAPPY); return `财富增加，快乐上升！`; } },
+        { name: "📉 投资理财小亏", desc: "跟风买了一只基金，结果市场波动小亏一笔。\n你意识到需要学习更多金融知识。", effect: (s) => { let loss = randomInt(50,200); s.wealth = Math.max(0, s.wealth - loss); s.happiness = clamp(s.happiness-randomInt(3,8),0,MAX_HAPPY); return `财富减少${loss}元，快乐下降。`; } },
+        { name: "🍕 兼职送外卖爆单", desc: "周末兼职送外卖，遇到大额订单小费丰厚。\n虽然累得满头大汗，但收入可观。", effect: (s) => { s.wealth += randomInt(150,350); s.energy = clamp(s.energy-randomInt(10,18),0,MAX_ENERGY); return `财富增加，精力消耗较大。`; } },
+        { name: "💎 发现二手宝藏", desc: "在校园跳蚤市场淘到一台几乎全新的平板电脑，低价买入后高价转卖。\n净赚一笔！", effect: (s) => { s.wealth += randomInt(200,500); s.happiness = clamp(s.happiness+randomInt(5,12),0,MAX_HAPPY); return `财富和快乐大增！`; } }
+    ];
+    while(eventPool.length < 48) eventPool.push({ name: "✨ 杭航日常小幸运", desc: "校园里看到美丽的晚霞，心情舒畅。\n短暂休息后精力稍微恢复。", effect: (s) => { s.happiness = clamp(s.happiness+randomInt(2,5),0,MAX_HAPPY); s.energy = clamp(s.energy+randomInt(1,4),0,MAX_ENERGY); return `快乐和精力稍有恢复。`; } });
+    
+    function triggerRandomEvent() {
+        if(!gameActive) return;
+        const ev = eventPool[Math.floor(Math.random() * eventPool.length)];
+        const deltaDesc = ev.effect({ energy, gpa, social, happiness, engineering, spacePassion, language, wealth });
+        energy = clamp(energy,0,MAX_ENERGY);
+        gpa = clamp(gpa,0,MAX_GPA);
+        social = clamp(social,0,MAX_SOCIAL);
+        happiness = clamp(happiness,0,MAX_HAPPY);
+        engineering = clamp(engineering,0,MAX_ENG);
+        spacePassion = clamp(spacePassion,0,MAX_SPACE);
+        language = clamp(language,0,MAX_LANG);
+        if(wealth < 0) wealth = 0;
+        updateUI();
+        addLog(`✨ ${ev.name}\n${ev.desc}\n🌟 变化: ${deltaDesc}`, true);
+        return true;
+    }
+    
+    // 行动系统
+    const actionMap = {
+        study:   { name:"📚 通宵自习室奋战", delta:{gpa:0.12, energy:-14, social:-4, happy:-6, eng:1, space:0, lang:-1, wealth:0}, range:0.1 },
+        club:    { name:"🎭 社团文化节", delta:{gpa:-0.05, energy:-9, social:9, happy:5, eng:0, space:1, lang:1, wealth:-20}, range:0.07 },
+        sports:  { name:"🏃 环校晨跑+力量训练", delta:{gpa:0.01, energy:11, social:3, happy:5, eng:1, space:0, lang:0, wealth:0}, range:0.05 },
+        rest:    { name:"😴 午觉加早睡", delta:{gpa:0.00, energy:16, social:0, happy:3, eng:0, space:0, lang:0, wealth:0}, range:0.03 },
+        lecture: { name:"🚀 航空总师公开课", delta:{gpa:0.10, energy:-8, social:3, happy:4, eng:2, space:9, lang:1, wealth:0}, range:0.08 },
+        lab:     { name:"🔬 参与风洞实验", delta:{gpa:0.07, energy:-11, social:2, happy:1, eng:8, space:5, lang:0, wealth:0}, range:0.07 },
+        volunteer:{name:"🤝 社区航天科普", delta:{gpa:0.01, energy:-7, social:7, happy:5, eng:2, space:4, lang:2, wealth:0}, range:0.05 },
+        hackathon:{name:"💡 48小时创客马拉松", delta:{gpa:0.06, energy:-16, social:5, happy:6, eng:9, space:5, lang:0, wealth:100}, range:0.1 },
+        language: { name:"🇫🇷 法语/英语强化学习", delta:{gpa:0.04, energy:-8, social:4, happy:3, eng:0, space:1, lang:12, wealth:0}, range:0.08 },
+        parttime: { name:"💼 校园兼职打工", delta:{gpa:-0.02, energy:-12, social:2, happy:1, eng:1, space:0, lang:0, wealth:150}, range:0.06 },
+        invest:   { name:"📈 基金/股票理财", delta:{gpa:0.00, energy:-3, social:1, happy:randomInt(-5,8), eng:0, space:0, lang:0, wealth:randomInt(-80,200)}, range:0.15 }
+    };
+    
+    function performAction(actionKey) {
+        if(!gameActive) { addLog("⛔ 游戏已落幕，点击重启再续杭航梦~"); return; }
+        if(daysLeft<=0) { endGame("timeout"); return; }
+        if(energy<=0) { endGame("energy_over"); return; }
+        const act = actionMap[actionKey];
+        if(!act) return;
+        let delta = { ...act.delta };
+        delta.gpa += randomFloat(-0.08,0.09);
+        delta.energy += randomInt(-5,5);
+        delta.social += randomInt(-4,5);
+        delta.happy += randomInt(-4,6);
+        delta.eng += randomInt(-2,5);
+        delta.space += randomInt(-2,5);
+        delta.lang += randomInt(-3,7);
+        let wealthDelta = delta.wealth;
+        if(typeof wealthDelta === 'number') wealthDelta += randomInt(-30,40);
+        else wealthDelta = randomInt(-30,40);
+        
+        let newEnergy = energy + delta.energy;
+        let newGpa = gpa + delta.gpa;
+        let newSocial = social + delta.social;
+        let newHappy = happiness + delta.happy;
+        let newEng = engineering + delta.eng;
+        let newSpace = spacePassion + delta.space;
+        let newLang = language + delta.lang;
+        let newWealth = wealth + wealthDelta;
+        
+        newEnergy = clamp(newEnergy,0,MAX_ENERGY);
+        newGpa = clamp(newGpa,0,MAX_GPA);
+        newSocial = clamp(newSocial,0,MAX_SOCIAL);
+        newHappy = clamp(newHappy,0,MAX_HAPPY);
+        newEng = clamp(newEng,0,MAX_ENG);
+        newSpace = clamp(newSpace,0,MAX_SPACE);
+        newLang = clamp(newLang,0,MAX_LANG);
+        if(newWealth < 0) newWealth = 0;
+        
+        let changes = [];
+        if(newEnergy!==energy) changes.push(`精力${newEnergy-energy>0?'+':''}${Math.floor(newEnergy-energy)}`);
+        if(newGpa!==gpa) changes.push(`绩点${(newGpa-gpa).toFixed(2)}`);
+        if(newSocial!==social) changes.push(`社交${newSocial-social>0?'+':''}${Math.floor(newSocial-social)}`);
+        if(newHappy!==happiness) changes.push(`快乐${newHappy-happiness>0?'+':''}${Math.floor(newHappy-happiness)}`);
+        if(newEng!==engineering) changes.push(`工程${newEng-engineering>0?'+':''}${Math.floor(newEng-engineering)}`);
+        if(newSpace!==spacePassion) changes.push(`航天${newSpace-spacePassion>0?'+':''}${Math.floor(newSpace-spacePassion)}`);
+        if(newLang!==language) changes.push(`语言${newLang-language>0?'+':''}${Math.floor(newLang-language)}`);
+        if(newWealth!==wealth) changes.push(`财富${newWealth-wealth>0?'+':''}${Math.floor(newWealth-wealth)}`);
+        
+        energy = newEnergy; gpa = newGpa; social = newSocial; happiness = newHappy;
+        engineering = newEng; spacePassion = newSpace; language = newLang; wealth = newWealth;
+        updateUI();
+        daysLeft--;
+        addLog(`${act.name}\n${changes.join(', ') || '平淡无奇'}。`, false);
+        
+        if(energy<=0) { addLog("😵 体力透支，倒在图书馆...",true); endGame("energy_over"); return; }
+        if(daysLeft<=0) { endGame("timeout"); return; }
+        triggerRandomEvent();
+        updateUI();
+    }
+    
+    // ======================= 丰富的结局评定 =======================
+    function getEndingDescription() {
+        // 综合评分：GPA占比30%，社交15%，快乐15%，工程+航天+语言共30%，财富10%
+        let score = 0;
+        const gpaScore = (gpa / 4.0) * 30;
+        const socialScore = (social / 100) * 15;
+        const happyScore = (happiness / 100) * 15;
+        const engSpaceLangScore = ((engineering + spacePassion + language) / 300) * 30;
+        let wealthScore = 0;
+        if (wealth >= 2000) wealthScore = 10;
+        else if (wealth >= 1200) wealthScore = 8;
+        else if (wealth >= 800) wealthScore = 6;
+        else if (wealth >= 400) wealthScore = 4;
+        else if (wealth >= 200) wealthScore = 2;
+        else wealthScore = 1;
+        score = gpaScore + socialScore + happyScore + engSpaceLangScore + wealthScore;
+        
+        let title = "";
+        let details = "";
+        if (score >= 85) {
+            title = "🏆 传奇杭航之星";
+            details = "你几乎在所有领域都做到了极致，学业、社交、实践、航天情怀全面开花，还积累了一笔可观的财富。你成为了校园里口口相传的传奇人物，学弟学妹都以你为榜样。未来的天空，任你翱翔！";
+        } else if (score >= 70) {
+            title = "🌟 卓越校园精英";
+            details = "你度过了一段非常充实的大一生活，成绩优异，人缘极佳，并且在工程或语言等方面有亮眼表现。无论是考研、出国还是求职，你都已经打下了坚实的基础。继续闪耀吧！";
+        } else if (score >= 55) {
+            title = "📚 充实平衡学子";
+            details = "你的大学生活有欢笑有汗水，没有明显的短板，也并非样样顶尖。你收获了真挚的友谊和宝贵的技能，虽然偶有迷茫，但每一步都算数。保持这份节奏，未来可期。";
+        } else if (score >= 40) {
+            title = "🌱 平凡探索者";
+            details = "你的大一有些平淡，可能曾沉迷游戏或兼职打工，忽略了某些重要维度。不过你仍然在成长，找到了自己真正感兴趣的方向。接下来的日子，请更勇敢地尝试。";
+        } else if (score >= 25) {
+            title = "😔 挣扎求生者";
+            details = "这一学期你过得相当艰难，或许因过度劳累而病倒，或因理财不当而囊中羞涩，学业和社交都亮起红灯。但跌倒了不可怕，吸取教训，下学期逆风翻盘！";
+        } else {
+            title = "💀 遗憾休学";
+            details = "由于精力耗尽或过于颓废，你的大学第一年以遗憾告终。但请记住，人生是场马拉松，调整心态，重新出发，北航的校门永远为你敞开。";
+        }
+        // 附加一条个性点评
+        let extra = "";
+        if (spacePassion >= 80) extra = " 你对航天的热忱令人动容，未来或许能成为中国航天事业的中坚力量。";
+        else if (language >= 80) extra = " 你的语言天赋出众，国际化道路前程似锦。";
+        else if (engineering >= 80) extra = " 你是一位出色的工程师，动手能力让导师刮目相看。";
+        else if (social >= 80) extra = " 你是社交达人，人脉资源是你最大的财富。";
+        else if (happiness >= 80) extra = " 你始终保持着乐观的心态，快乐是你最强大的护盾。";
+        return { title, details: details + extra };
+    }
+    
+    function endGame(reason) {
+        if(!gameActive) return;
+        gameActive=false;
+        actionBtns.forEach(btn=>btn.disabled=true);
+        const ending = getEndingDescription();
+        let resultText = `🏁 杭航大一落幕 · 最终数据\n💰 财富:${Math.floor(wealth)}  📚GPA:${gpa.toFixed(2)}  👥社交:${Math.floor(social)}  😊快乐:${Math.floor(happiness)}\n🔧工程:${Math.floor(engineering)}  🚀航天:${Math.floor(spacePassion)}  🌍语言:${Math.floor(language)}\n\n`;
+        if(reason === "energy_over") {
+            resultText += `💀 【${ending.title}】\n${ending.details}\n（由于精力枯竭，你提前结束了学期）`;
+        } else {
+            resultText += `✨ 【${ending.title}】\n${ending.details}`;
+        }
+        endingDiv.style.display = "block";
+        endingDiv.innerHTML = resultText;
+        addLog(resultText, true);
+    }
+    
+    function resetGame() {
+        gameActive=true; daysLeft=30; 
+        energy=80; wealth=500; gpa=2.5;
+        social=0; happiness=0; engineering=0; spacePassion=0; language=0;
+        updateUI();
+        logArea.innerHTML="";
+        addLog("🌈 重启杭航生涯！三十天极限挑战，每次行动必有奇遇。", true);
+        addLog("📌 选项请合理取舍！", false);
+        endingDiv.style.display="none";
+        actionBtns.forEach(btn=>btn.disabled=false);
+    }
+    
+    actionBtns.forEach(btn=>btn.addEventListener('click',()=>{ if(gameActive) performAction(btn.dataset.action); else addLog("游戏已结束，请重置。"); }));
+    resetBtn.addEventListener('click',resetGame);
+    updateUI();
+</script>
+</body>
+</html>
